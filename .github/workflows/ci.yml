@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      - name: Install dependencies
+        run: |
+          pip install requests
+          
+      - name: Syntax check Python files
+        run: |
+          python -m py_compile examples/python/bolsa_client.py examples/odoo/*.py
+          
+      - name: Lint Python
+        run: |
+          pip install flake8
+          flake8 examples/python/ examples/odoo/ --max-line-length=100 --ignore=E501,W503
